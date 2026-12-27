@@ -64,6 +64,10 @@ footer .tip .by{margin:0;font-size:.95rem}
 footer .notice{font-size:.9rem;color:var(--soft)}
 @media(min-width:44rem){section{display:grid;grid-template-columns:10rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* HEADLINE SCROLL: moveHeadline() sets --y (distance moved) and --d (0 to 1, how faded the photo is) */
+h1{position:relative;z-index:1;transform:translateY(var(--y,0px));text-shadow:0 0 .5rem var(--bg)}
+.hero{position:relative}
+.hero::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:calc(var(--d,0)*.65);pointer-events:none}
 /* PHOTO POP-UP */
 .thumb{cursor:zoom-in}
 #pop{border:0;padding:0;margin:auto;max-width:none;max-height:none;color:#fff;background:none;overflow:visible}
@@ -328,6 +332,24 @@ function fitThumbs() {
 }
 fitThumbs();
 addEventListener("resize", fitThumbs);
+
+// Headline drifts down over the header photo while scrolling, then leaves with it.
+// DRIFT: 0 = off, 1 = stays still on screen, more than 1 = moves down the screen.
+const DRIFT = 1.15;
+const headline = document.querySelector("h1"), hero = document.querySelector(".hero");
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+function moveHeadline() {
+  const gap = hero.offsetTop - headline.offsetTop - headline.offsetHeight;
+  const y = lessMotion.matches ? 0 : Math.min(Math.max(scrollY, 0) * DRIFT, hero.offsetHeight + gap - 16);
+  const d = Math.min(Math.max(y / gap, 0), 1);
+  document.documentElement.style.setProperty("--y", y + "px");
+  document.documentElement.style.setProperty("--d", d);
+}
+moveHeadline();
+addEventListener("scroll", moveHeadline, { passive: true });
+addEventListener("resize", moveHeadline);
+addEventListener("load", moveHeadline);
+lessMotion.addEventListener("change", moveHeadline);
 </script>
 <dialog id="pop" aria-label="Photo"><img alt=""><p></p><button type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></dialog>
 <script>
