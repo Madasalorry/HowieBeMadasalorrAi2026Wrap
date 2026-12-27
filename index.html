@@ -70,19 +70,13 @@ footer .tip .by{margin:0;font-size:var(--min)}
 footer .notice{font-size:var(--min);color:var(--soft)}
 @media(min-width:44rem){section{display:grid;grid-template-columns:11rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* HEADLINE SCROLL: the page is held still (sticky) for --drag of scrolling, 1.5 screens, while the photo and everything
-   under it glide slowly up behind the headline. Then it scrolls as normal. Off for people who ask for less motion. */
-:root{--drag:150vh}
-header{position:relative;pointer-events:none}
+/* HEADLINE SCROLL: the browser pins the headline (sticky) while the photo slides up behind it, so no script moves it.
+   fadeHero() only fades the photo. */
+header{position:sticky;top:0;pointer-events:none}
 h1{text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 .hero{position:relative}
 .hero::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--fade,0);transition:opacity .15s linear;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){
-.page{position:sticky;top:0}
-.hold{height:var(--drag)}
-.hero{margin-top:-45.85%} /* the photo's height: it ends up behind the headline */
-.glide{transform:translateY(45.85vw);will-change:transform} /* fadeHero() moves it from here to 0 */
-}
+@media(prefers-reduced-motion:reduce){header{position:relative}}
 /* PHOTO POP-UP */
 .thumb,.map{cursor:zoom-in}
 #pop{border:0;padding:0;margin:auto;max-width:none;max-height:none;color:#fff;background:none;overflow:visible}
@@ -104,13 +98,13 @@ html:has(#pop[open]){overflow:hidden}
 </style>
 </head>
 <body>
-<div class="pin"><div class="page">
+<div class="top">
 <header>
   <h1>…for some people,<br>information itself carries<br>the urgent pull of a reward.</h1>
 </header>
-<div class="glide">
 <!-- HEADER IMAGE -->
 <div class="hero"><img width="2000" height="917" alt="Black and white photo: a large hand and smartwatch close to the camera on the left, and a person in glasses leaning forward beneath hanging paper chains" src="header.jpg"></div>
+</div>
 <main class="wrap">
   <div class="intro">
     <p class="sub">Madasalorry 2026 long-form picks</p>
@@ -306,7 +300,6 @@ html:has(#pop[open]){overflow:hidden}
     <p class="notice">This page counts visits and clicks, without cookies.</p>
   </footer>
 </main>
-</div></div><div class="hold"></div></div>
 <script>
 // COUNTING: sends visits and link clicks to a private Google Sheet. No cookies are sent or set.
 // Only runs on the live github.io page. ENDPOINT is the web app address ending in /exec.
@@ -359,25 +352,15 @@ function fitThumbs() {
 fitThumbs();
 addEventListener("resize", fitThumbs);
 
-// Slides the header photo up behind the headline, and fades it. FADE: 0 = none, 1 = photo gone.
+// Fades the header photo as it slides up behind the headline. FADE: 0 = none, 1 = photo gone.
 const FADE = 0.4;
 const hero = document.querySelector(".hero");
 const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const glide = document.querySelector(".glide"), hold = document.querySelector(".hold");
 let faded = 0;
 function fadeHero() {
-  // Steady and slow at first, then up to normal scrolling speed over the last stretch, so there's no jolt when the headline lets go.
-  const tall = hero.offsetHeight, drag = hold.offsetHeight || 1, y = Math.min(Math.max(scrollY, 0), drag);
-  const last = Math.min(tall, drag) * .6, slow = (tall - last / 2) / (drag - last / 2), into = Math.max(y - (drag - last), 0);
-  const left = Math.max(tall - slow * y - (1 - slow) * into * into / (2 * last), 0);
-  const moving = !lessMotion.matches && left > 0;
-  glide.style.transform = moving ? `translateY(${left.toFixed(2)}px)` : "translateY(0)";
-  const f = lessMotion.matches ? 0 : FADE * Math.min((tall - left) / 60, 1);
+  const f = lessMotion.matches ? 0 : FADE * Math.min(Math.max(scrollY / 60, 0), 1);
   if (f !== faded) hero.style.setProperty("--fade", faded = f);
 }
-addEventListener("resize", fadeHero);
-// Opening the page at a month (…#april) needs a second look, as the held page shifts everything down.
-addEventListener("load", () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t) for (let n = 0; n < 3; n++) { t.scrollIntoView({ behavior: "instant" }); fadeHero(); } });
 fadeHero();
 addEventListener("scroll", fadeHero, { passive: true });
 lessMotion.addEventListener("change", fadeHero);
