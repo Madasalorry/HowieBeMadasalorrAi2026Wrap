@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I'm with the band: mix, Aug 26</title>
+<!-- SHORT LINK: counts the click, then opens Mixcloud. To change where it goes, edit the address in all three places. -->
+<noscript><meta http-equiv="refresh" content="0;url=https://www.mixcloud.com/madasalorry/im-with-the-band-mix-aug26/"></noscript>
+</head>
+<body>
+<p><a href="https://www.mixcloud.com/madasalorry/im-with-the-band-mix-aug26/">Open the mix on Mixcloud</a></p>
+<script>
+const ENDPOINT = "https://script.google.com/macros/s/AKfycbz8Fj8CNbHn50_CQFzSkjICyKWul_PhM8i4yPwen5G4X5bCAtYAP9bwGyIkGmKElutG/exec";
+const params = new URLSearchParams(location.search);
+function send(type, month) {
+  if (!ENDPOINT || !location.hostname.endsWith("github.io")) return;
+  let referrer = "";
+  try { referrer = new URL(document.referrer).hostname; } catch (err) {}
+  const fromPage = referrer === location.hostname;
+  if (fromPage) referrer = "";
+  const w = Math.min(screen.width, screen.height);
+  fetch(ENDPOINT, {
+    method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, referrerPolicy: "no-referrer",
+    body: JSON.stringify({
+      type, month, referrer,
+      source: params.get("utm_source") || (fromPage ? "2026-links" : ""), campaign: params.get("utm_campaign") || "",
+      device: w < 600 ? "phone" : w < 900 && navigator.maxTouchPoints > 0 ? "tablet" : "computer"
+    })
+  }).catch(() => {});
+}
+send("mix");
+location.replace("https://www.mixcloud.com/madasalorry/im-with-the-band-mix-aug26/");
+</script>
+</body>
+</html>
