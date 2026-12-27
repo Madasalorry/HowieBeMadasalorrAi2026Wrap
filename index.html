@@ -70,13 +70,19 @@ footer .tip .by{margin:0;font-size:var(--min)}
 footer .notice{font-size:var(--min);color:var(--soft)}
 @media(min-width:44rem){section{display:grid;grid-template-columns:11rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* HEADLINE SCROLL: the browser pins the headline (sticky) while the photo slides up behind it, so no script moves it.
-   fadeHero() only fades the photo. */
-header{position:sticky;top:0;pointer-events:none}
+/* HEADLINE SCROLL: the page is held still (sticky) for --drag of scrolling, two screens, while the photo and everything
+   under it glide slowly up behind the headline. Then it scrolls as normal. Off for people who ask for less motion. */
+:root{--drag:200vh}
+header{position:relative;pointer-events:none}
 h1{text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 .hero{position:relative}
 .hero::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--fade,0);transition:opacity .15s linear;pointer-events:none}
-@media(prefers-reduced-motion:reduce){header{position:relative}}
+@media(prefers-reduced-motion:no-preference){
+.page{position:sticky;top:0}
+.hold{height:var(--drag)}
+.hero{margin-top:-45.85%} /* the photo's height: it ends up behind the headline */
+.glide{transform:translateY(45.85vw)} /* fadeHero() moves it from here to 0 */
+}
 /* PHOTO POP-UP */
 .thumb,.map{cursor:zoom-in}
 #pop{border:0;padding:0;margin:auto;max-width:none;max-height:none;color:#fff;background:none;overflow:visible}
@@ -98,13 +104,13 @@ html:has(#pop[open]){overflow:hidden}
 </style>
 </head>
 <body>
-<div class="top">
+<div class="pin"><div class="page">
 <header>
   <h1>…for some people,<br>information itself carries<br>the urgent pull of a reward.</h1>
 </header>
+<div class="glide">
 <!-- HEADER IMAGE -->
 <div class="hero"><img width="2000" height="917" alt="Black and white photo: a large hand and smartwatch close to the camera on the left, and a person in glasses leaning forward beneath hanging paper chains" src="header.jpg"></div>
-</div>
 <main class="wrap">
   <div class="intro">
     <p class="sub">Madasalorry 2026 long-form picks</p>
@@ -114,11 +120,11 @@ html:has(#pop[open]){overflow:hidden}
       <p>(t<sub>p</sub> &gt; t<sub>c</sub>).</p>
       <p>t<sub>p</sub> = The time the post was published.<br>t<sub>c</sub> = Cutoff time (e.g., last time I checked).</p>
     </div>
+    <p>There seems to be a bit of a theme. To paraphrase Trotsky:<br>"<i>You might not be interested in AI, but AI is interested in you</i>"</p>
+    <p>So probably time to get a seat at the table, or you're on the menu!</p>
     <p>I thought the pieces here were interesting, kind of niche, but also reckon probably something for everyone and (mostly) accessible.</p>
     <p>- The April "<a data-month="april" href="https://ai-2027.com/" target="_blank" rel="noopener">Ai-2027.com</a>" is an important example of much-needed sci/tech communication clarity.</p>
     <p><a aria-hidden="true" tabindex="-1" style="text-decoration:none" class="map" data-ratio="1.6993" data-tall="images/2026-map-phone.gif" data-tall-ratio="0.7317" data-alt="Animated map of the south coast of England: a dot follows the route between the places I stayed in 2026, in step with a bar running from January 2026 to February 2027" href="images/2026-map.gif" target="_blank" rel="noopener">🗺️</a> The pics relate to my <a class="map" data-ratio="1.6993" data-tall="images/2026-map-phone.gif" data-tall-ratio="0.7317" data-alt="Animated map of the south coast of England: a dot follows the route between the places I stayed in 2026, in step with a bar running from January 2026 to February 2027" href="images/2026-map.gif" target="_blank" rel="noopener">time/place</a>, not the content.</p>
-    <p>There seems to be a bit of a theme. To paraphrase Trotsky: "You might not be interested in AI, but AI is interested in you".</p>
-    <p>So probably time to get a seat at the table, or you're on the menu!</p>
     <p>Along with the continuing unravelling of what used to be called a "Rules-based international order" there were some positives, and cool people still doing proper journalism, boffins doing serious "thinky stuff", and bits of the internet still dedicated to helping us understand the world a little better.</p>
     <div class="tip">
       <p>Top-Tip: When you open a link in your browser, look for the "Reader" view icons to strip back all the clutter... Definitely advised for these articles.</p>
@@ -300,6 +306,7 @@ html:has(#pop[open]){overflow:hidden}
     <p class="notice">This page counts visits and clicks, without cookies.</p>
   </footer>
 </main>
+</div></div><div class="hold"></div></div>
 <script>
 // COUNTING: sends visits and link clicks to a private Google Sheet. No cookies are sent or set.
 // Only runs on the live github.io page. ENDPOINT is the web app address ending in /exec.
@@ -352,15 +359,23 @@ function fitThumbs() {
 fitThumbs();
 addEventListener("resize", fitThumbs);
 
-// Fades the header photo as it slides up behind the headline. FADE: 0 = none, 1 = photo gone.
+// Slides the header photo up behind the headline, and fades it. FADE: 0 = none, 1 = photo gone.
 const FADE = 0.4;
 const hero = document.querySelector(".hero");
 const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const glide = document.querySelector(".glide"), hold = document.querySelector(".hold");
 let faded = 0;
 function fadeHero() {
-  const f = lessMotion.matches ? 0 : FADE * Math.min(Math.max(scrollY / 60, 0), 1);
+  const tall = hero.offsetHeight, left = tall * (1 - Math.min(Math.max(scrollY / (hold.offsetHeight || 1), 0), 1));
+  const moving = !lessMotion.matches && left > 0;
+  glide.style.transform = moving ? `translateY(${left}px)` : "none";
+  glide.style.willChange = moving ? "transform" : "";
+  const f = lessMotion.matches ? 0 : FADE * Math.min((tall - left) / 60, 1);
   if (f !== faded) hero.style.setProperty("--fade", faded = f);
 }
+addEventListener("resize", fadeHero);
+// Opening the page at a month (…#april) needs a second look, as the held page shifts everything down.
+addEventListener("load", () => { const t = location.hash && document.getElementById(location.hash.slice(1)); if (t) for (let n = 0; n < 3; n++) { t.scrollIntoView({ behavior: "instant" }); fadeHero(); } });
 fadeHero();
 addEventListener("scroll", fadeHero, { passive: true });
 lessMotion.addEventListener("change", fadeHero);
