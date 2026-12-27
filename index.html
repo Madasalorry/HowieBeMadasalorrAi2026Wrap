@@ -70,9 +70,9 @@ footer .tip .by{margin:0;font-size:var(--min)}
 footer .notice{font-size:var(--min);color:var(--soft)}
 @media(min-width:44rem){section{display:grid;grid-template-columns:11rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-/* HEADLINE SCROLL: the page is held still (sticky) for --drag of scrolling, two screens, while the photo and everything
+/* HEADLINE SCROLL: the page is held still (sticky) for --drag of scrolling, 1.5 screens, while the photo and everything
    under it glide slowly up behind the headline. Then it scrolls as normal. Off for people who ask for less motion. */
-:root{--drag:200vh}
+:root{--drag:150vh}
 header{position:relative;pointer-events:none}
 h1{text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 .hero{position:relative}
@@ -81,7 +81,7 @@ h1{text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 .page{position:sticky;top:0}
 .hold{height:var(--drag)}
 .hero{margin-top:-45.85%} /* the photo's height: it ends up behind the headline */
-.glide{transform:translateY(45.85vw)} /* fadeHero() moves it from here to 0 */
+.glide{transform:translateY(45.85vw);will-change:transform} /* fadeHero() moves it from here to 0 */
 }
 /* PHOTO POP-UP */
 .thumb,.map{cursor:zoom-in}
@@ -120,7 +120,7 @@ html:has(#pop[open]){overflow:hidden}
       <p>(t<sub>p</sub> &gt; t<sub>c</sub>).</p>
       <p>t<sub>p</sub> = The time the post was published.<br>t<sub>c</sub> = Cutoff time (e.g., last time I checked).</p>
     </div>
-    <p>There seems to be a bit of a theme. To paraphrase Trotsky:<br>"<i>You might not be interested in AI, but AI is interested in you</i>"</p>
+    <p>The theme, to use a classic Trotsky line:<br>"<i>You might not be interested in AI, but AI is interested in you</i>"</p>
     <p>So probably time to get a seat at the table, or you're on the menu!</p>
     <p>I thought the pieces here were interesting, kind of niche, but also reckon probably something for everyone and (mostly) accessible.</p>
     <p>- The April "<a data-month="april" href="https://ai-2027.com/" target="_blank" rel="noopener">Ai-2027.com</a>" is an important example of much-needed sci/tech communication clarity.</p>
@@ -366,10 +366,12 @@ const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const glide = document.querySelector(".glide"), hold = document.querySelector(".hold");
 let faded = 0;
 function fadeHero() {
-  const tall = hero.offsetHeight, left = tall * (1 - Math.min(Math.max(scrollY / (hold.offsetHeight || 1), 0), 1));
+  // Steady and slow at first, then up to normal scrolling speed over the last stretch, so there's no jolt when the headline lets go.
+  const tall = hero.offsetHeight, drag = hold.offsetHeight || 1, y = Math.min(Math.max(scrollY, 0), drag);
+  const last = Math.min(tall, drag) * .6, slow = (tall - last / 2) / (drag - last / 2), into = Math.max(y - (drag - last), 0);
+  const left = Math.max(tall - slow * y - (1 - slow) * into * into / (2 * last), 0);
   const moving = !lessMotion.matches && left > 0;
-  glide.style.transform = moving ? `translateY(${left}px)` : "none";
-  glide.style.willChange = moving ? "transform" : "";
+  glide.style.transform = moving ? `translateY(${left.toFixed(2)}px)` : "translateY(0)";
   const f = lessMotion.matches ? 0 : FADE * Math.min((tall - left) / 60, 1);
   if (f !== faded) hero.style.setProperty("--fade", faded = f);
 }
