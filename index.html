@@ -79,20 +79,21 @@ h1{text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 /* PHOTO POP-UP */
 .thumb,.map{cursor:zoom-in}
 #pop{border:0;padding:0;margin:auto;max-width:none;max-height:none;color:#fff;background:none;overflow:visible}
-#pop img{display:block;aspect-ratio:var(--r)}
+#pop :is(img,video){display:block;aspect-ratio:var(--r)}
 #pop button{position:fixed;z-index:1;top:calc(1rem + env(safe-area-inset-top,0px));right:calc(1rem + env(safe-area-inset-right,0px));transform-origin:100% 0;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:#fff;color:#111;cursor:pointer;box-shadow:0 0 0 2px #111,0 2px 10px #000a}
 #pop button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 html{scrollbar-gutter:stable}
 html:has(#pop[open]){overflow:hidden}
 #pop::backdrop{background:#0b1016cc;backdrop-filter:blur(3px)}
-#pop img{width:min(94vw,(100vh - 6rem)*var(--r));width:min(94vw,(100dvh - 6rem)*var(--r));border-radius:.6rem;background:#0008}
+#pop :is(img,video){width:min(94vw,(100vh - 6rem)*var(--r));width:min(94vw,(100dvh - 6rem)*var(--r));border-radius:.6rem;background:#0008}
 #pop.big{overflow:auto;max-width:100vw;max-height:100vh;max-height:100dvh;overscroll-behavior:contain}
-#pop,#pop img,#pop p{touch-action:pinch-zoom}
-#pop.zoomed,#pop.zoomed img,#pop.zoomed p{touch-action:auto}
-#pop img,#pop p{translate:0 var(--pull,0px);opacity:var(--fade,1);transition:translate .2s,opacity .2s}
-#pop.pulling img,#pop.pulling p{transition:none}
-@media (prefers-reduced-motion:reduce){#pop img,#pop p{transition:none}}
+#pop,#pop :is(img,video),#pop p{touch-action:pinch-zoom}
+#pop.zoomed,#pop.zoomed :is(img,video),#pop.zoomed p{touch-action:auto}
+#pop :is(img,video),#pop p{translate:0 var(--pull,0px);opacity:var(--fade,1);transition:translate .2s,opacity .2s}
+#pop.pulling :is(img,video),#pop.pulling p{transition:none}
+@media (prefers-reduced-motion:reduce){#pop :is(img,video),#pop p{transition:none}}
 #pop p{margin:.6rem 0 0;text-align:center;max-width:none}
+#pop [hidden]{display:none}
 </style>
 </head>
 <body>
@@ -268,7 +269,7 @@ html:has(#pop[open]){overflow:hidden}
       <figure class="pic"><a class="thumb" data-photo="november" data-ratio="0.7500" href="images/november.jpg" target="_blank" rel="noopener"><img alt="A jumble of stacked wooden beams at night. Opens full size." style="object-position:50% 50%" src="images/thumbs/november.jpg" loading="lazy"></a><figcaption>Winter is coming</figcaption></figure>
       <p>A friend of mine sent me a really interesting and thought-through 'Plan' to get countries back to strong, but interdependent, sovereign states.</p>
       <!-- PREVIEW TEXT: november -->
-      <p class="preview">- One of the main things I felt it brushed off was the known-risks, politically/socially of ever increasing inequality. The richest 0.0001% went from about 3% of global GDP in 1987 to about <b>17%</b> in 2026.</p>
+      <p class="preview">- One of the main things I felt it brushed off are the known political/social risks of ever widening inequality. We need more cake if the richest 0.0001% went from about 3% of global GDP in 1987 to about <b>17%</b> in 2026.</p>
       <p class="preview">I should share this with my friend as constructive criticism :)</p>
       </div>
       <a class="out" data-month="november" href="https://parismanifesto.world/en/" target="_blank" rel="noopener"><span class="emoji" aria-hidden="true">📜</span><span class="url">https://parismanifesto.world/en/</span></a>
@@ -279,7 +280,7 @@ html:has(#pop[open]){overflow:hidden}
     <h2>December</h2>
     <div class="entry">
       <div class="copy">
-      <figure class="pic"><a class="thumb" data-photo="december" data-ratio="1.8954" data-shape="0.934" href="images/december.jpg" target="_blank" rel="noopener"><img alt="A laptop and a tablet running DJ software in a dark room. Opens full size." style="object-position:50% 50%" src="images/thumbs/december.jpg" loading="lazy"></a><figcaption>Adapt &amp; Survive</figcaption></figure>
+      <figure class="pic"><a class="thumb" data-photo="december" data-video data-poster="images/december-poster.jpg" data-ratio="1.7778" data-shape="0.934" href="images/december.mp4" target="_blank" rel="noopener"><img alt="A laptop and a tablet running DJ software in a dark room. Plays a short silent video." style="object-position:50% 50%" src="images/thumbs/december.jpg" loading="lazy"></a><figcaption>Adapt &amp; Survive</figcaption></figure>
       <p>Don't sit at the AI table, do something. Free to use. I didn't write a line of code. Can't say 100% works (ok on my machine ;)</p>
       <p>- The "Undo" function is a very reasonable £69</p>
       <!-- PREVIEW TEXT: december -->
@@ -362,10 +363,11 @@ fadeHero();
 addEventListener("scroll", fadeHero, { passive: true });
 lessMotion.addEventListener("change", fadeHero);
 </script>
-<dialog id="pop" aria-label="Photo"><img alt=""><p></p><button type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></dialog>
+<dialog id="pop" aria-label="Photo"><img alt=""><video hidden muted loop playsinline preload="none"></video><p></p><button type="button" aria-label="Close photo"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></dialog>
 <script>
 // PHOTO POP-UP: opens when a mouse rests on a photo or its byline, or on a click or tap.
-const pop = document.getElementById("pop"), big = pop.querySelector("img");
+const pop = document.getElementById("pop"), photo = pop.querySelector("img"), film = pop.querySelector("video");
+let big = photo; // whichever of the two is showing
 let timer = 0, ready = true, entered = false;
 // ZOOM: pinching (touch or trackpad) is the browser's own. Browser zoom (Cmd or Ctrl with +/-, or Ctrl and the wheel)
 // would leave the photo the same size, as it always fits the window, so its width is held and it grows, with scrolling.
@@ -385,9 +387,13 @@ function openPhoto(a) {
   if (pop.open) return;
   const small = a.querySelector("img"), from = a.getBoundingClientRect();
   const tall = a.dataset.tall && matchMedia("(max-width:40rem) and (orientation:portrait)").matches; // phone version of the map
+  big = "video" in a.dataset ? film : photo; // December plays a video
+  film.hidden = big !== film; photo.hidden = big !== photo;
   big.style.setProperty("--r", tall ? a.dataset.tallRatio : a.dataset.ratio);
   big.src = tall ? a.dataset.tall : a.href;
-  big.alt = small ? small.alt.replace(" Opens full size.", "") : a.dataset.alt;
+  const about = small ? small.alt.replace(/ (Opens full size|Plays a short silent video)\.$/, "") : a.dataset.alt;
+  if (big === film) { film.poster = a.dataset.poster; film.setAttribute("aria-label", about); film.muted = true; film.play().catch(() => {}); }
+  else photo.alt = about;
   pop.querySelector("p").textContent = small ? a.nextElementSibling.textContent : "";
   entered = false;
   pop.showModal();
@@ -416,6 +422,7 @@ for (const pic of document.querySelectorAll(".pic")) {
   popOnClick(a);
 }
 document.querySelectorAll("a.map").forEach(a => popOnClick(a)); // the time/place map: click or tap only, and not counted
+film.addEventListener("click", () => film.paused ? film.play() : film.pause());
 const shut = pop.querySelector("button");
 shut.addEventListener("click", () => pop.close());
 // Keep the X in the visible corner, at normal size, when someone pinches to zoom in.
@@ -425,7 +432,7 @@ function pinShut() {
 }
 if (window.visualViewport) for (const t of ["resize", "scroll"]) visualViewport.addEventListener(t, pinShut);
 pop.addEventListener("click", ev => { if (ev.target === pop) pop.close(); });
-pop.addEventListener("close", () => { if (!pop.open) { ready = false; big.removeAttribute("src"); } });
+pop.addEventListener("close", () => { if (!pop.open) { ready = false; if (big === film) film.pause(); big.removeAttribute("src"); if (big === film) film.load(); } });
 // After closing, wait for the mouse to leave the photo before it can open again.
 document.addEventListener("pointermove", ev => { if (!pop.open && !ev.target.closest(".pic")) ready = true; });
 // Moving the mouse on to the photo and then off it closes it too, after a moment, unless it goes to the X.
