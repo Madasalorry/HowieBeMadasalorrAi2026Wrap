@@ -68,7 +68,14 @@ footer .tip{margin-bottom:1rem}
 footer .tip p{margin-bottom:.8rem}
 footer .tip .by{margin:0;font-size:var(--min)}
 footer .notice{font-size:var(--min);color:var(--soft)}
-@media(min-width:44rem){section{display:grid;grid-template-columns:11rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
+.month{display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem}
+.month h2{margin:0}
+.share,#count-me{font:inherit;font-size:var(--min);color:var(--soft);background:none;border:0;padding:0;cursor:pointer}
+.share{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;margin:-.4rem 0}
+.share:hover{color:inherit}
+#count-me{text-decoration:underline;text-underline-offset:.2em}
+.share:focus-visible,#count-me:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+@media(min-width:44rem){section{display:grid;grid-template-columns:11rem 1fr;padding:2.25rem 0 2.75rem}section>h2,.month{position:sticky;top:1.5rem;align-self:start}.month{display:block}.share{margin:.2rem 0 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* HEADLINE SCROLL: the browser pins the headline (sticky) while the photo slides up behind it, so no script moves it.
    fadeHero() only fades the photo. */
@@ -297,7 +304,7 @@ html:has(#pop[open]){overflow:hidden}
       <p>"Next year will probably be harder than this year. On the other hand, next year will definitely be easier than the one after."</p>
       <p class="by">Enver Hoxha, Albanian leader, 1967</p>
     </div>
-    <p class="notice">This page counts visits and clicks, without cookies.</p>
+    <p class="notice">This page counts visits, clicks and shares, without cookies. Your browser remembers when you were last here. <button type="button" id="count-me">Don't count me</button></p>
   </footer>
 </main>
 <script>
@@ -305,8 +312,32 @@ html:has(#pop[open]){overflow:hidden}
 // Only runs on the live github.io page. ENDPOINT is the web app address ending in /exec.
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbz8Fj8CNbHn50_CQFzSkjICyKWul_PhM8i4yPwen5G4X5bCAtYAP9bwGyIkGmKElutG/exec";
 const params = new URLSearchParams(location.search);
+const HERE = location.origin + location.pathname, campaign = params.get("utm_campaign") || "";
+const withLabel = o => "?" + new URLSearchParams(Object.entries(o).filter(e => e[1]));
+
+// REPEAT VISITS: this browser remembers when it was last here ("hb26"), or "off" for "Don't count me". No name or ID.
+const memory = {
+  get() { try { return localStorage.getItem("hb26"); } catch (err) { return "none"; } },
+  set(v) { try { localStorage.setItem("hb26", v); } catch (err) {} }
+};
+let source = params.get("utm_source") || "";
+const testing = source === "test", before = memory.get();
+const visitor = before === "none" ? "" : !before ? "new" : Date.now() - before < 18e5 ? "reload" : "returning"; // same half hour = reload
+if (before !== "off" && !testing) memory.set(Date.now());
+
+// BROWSER SHARES: the page's own address is labelled, so a link sent with the browser's Share button arrives as "shared".
+const kept = history.state && history.state.source; // a reload keeps the source it first came with
+if (typeof kept === "string") source = kept;
+else if (source === "shared" && before && before !== "none") source = ""; // their own bookmark or history, not a share
+const sharedMonth = params.get("m") || "";
+if (!testing && location.protocol !== "file:") {
+  history.replaceState({ source }, "", withLabel({ utm_source: "shared", utm_campaign: campaign }) + location.hash);
+  const plain = document.querySelector("link[rel=canonical]"); // some browsers share this address instead
+  if (plain) plain.remove();
+}
+
 function send(type, month) {
-  if (!ENDPOINT || !location.hostname.endsWith("github.io")) return;
+  if (!ENDPOINT || !location.hostname.endsWith("github.io") || memory.get() === "off") return;
   let referrer = "";
   try { referrer = new URL(document.referrer).hostname; } catch (err) {}
   if (referrer === location.hostname) referrer = "";
@@ -314,8 +345,7 @@ function send(type, month) {
   fetch(ENDPOINT, {
     method: "POST", mode: "no-cors", credentials: "omit", keepalive: true, referrerPolicy: "no-referrer",
     body: JSON.stringify({
-      type, month, referrer,
-      source: params.get("utm_source") || "", campaign: params.get("utm_campaign") || "",
+      type, month, referrer, visitor, source, campaign,
       device: w < 600 ? "phone" : w < 900 && navigator.maxTouchPoints > 0 ? "tablet" : "computer"
     })
   }).catch(() => {});
@@ -333,10 +363,39 @@ function countPhoto(month) { // each photo counts once per visit
 }
 document.addEventListener("click", trackLink);
 document.addEventListener("auxclick", trackLink);
-send("visit");
+send("visit", sharedMonth);
+
+// SHARE BUTTONS: one per month. Sends a link to that month on this page, and counts it once it's been shared or copied.
+const SHARE_ICON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7.5 7 12 2.5 16.5 7M7 11H5v10h14V11h-2"/></svg>';
+for (const h of document.querySelectorAll("section > h2")) {
+  const month = h.parentElement.id, name = h.textContent, row = document.createElement("div"), b = document.createElement("button");
+  row.className = "month"; b.className = "share"; b.type = "button";
+  b.innerHTML = SHARE_ICON + '<span role="status">Share</span>';
+  b.setAttribute("aria-label", "Share " + name);
+  h.replaceWith(row); row.append(h, b);
+  b.addEventListener("click", () => shareMonth(b, month, name));
+}
+async function shareMonth(b, month, name) {
+  const url = HERE + withLabel({ utm_source: testing ? "test" : "share-button", utm_campaign: campaign, m: month }) + "#" + month;
+  if (navigator.share) {
+    try { await navigator.share({ title: document.title + " " + name, url }); return send("share", month); }
+    catch (err) { if (err.name === "AbortError") return; } // they changed their mind
+  }
+  let said = "Link copied";
+  try { await navigator.clipboard.writeText(url); send("share", month); } catch (err) { said = "Couldn't copy"; }
+  const label = b.querySelector("span");
+  label.textContent = said;
+  setTimeout(() => label.textContent = "Share", 2500);
+}
+
+// DON'T COUNT ME: stops all counting from this browser, and can be undone.
+const optOut = document.getElementById("count-me");
+const sayOptOut = () => optOut.textContent = memory.get() === "off" ? "Count me again" : "Don't count me";
+optOut.addEventListener("click", () => { memory.set(memory.get() === "off" ? Date.now() : "off"); sayOptOut(); });
+sayOptOut();
 
 // Pass any ?utm_source on to the mix page, which counts its own clicks.
-for (const a of document.querySelectorAll("a.mix")) a.href += location.search;
+for (const a of document.querySelectorAll("a.mix")) a.href += withLabel({ utm_source: source, utm_campaign: campaign });
 
 // Match each photo and byline to the height of its copy; the photo stays between 0.75 and 1.5 times its width.
 function fitThumbs() {

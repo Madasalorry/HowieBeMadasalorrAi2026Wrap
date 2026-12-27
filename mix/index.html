@@ -21,6 +21,7 @@ const ENDPOINT = "https://script.google.com/macros/s/AKfycbz8Fj8CNbHn50_CQFzSkjI
 const params = new URLSearchParams(location.search);
 function send(type, month) {
   if (!ENDPOINT || !location.hostname.endsWith("github.io")) return;
+  try { if (localStorage.getItem("hb26") === "off") return; } catch (err) {} // chose "Don't count me"
   let referrer = "";
   try { referrer = new URL(document.referrer).hostname; } catch (err) {}
   const fromPage = referrer === location.hostname;
