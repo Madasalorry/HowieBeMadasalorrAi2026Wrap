@@ -17,12 +17,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://madasalorry.github.io/HowieBeMadasalorrAi2026Wrap/">
 <style>
-:root{color-scheme:light dark;--bg:#f6f8fa;--ink:#17202b;--soft:#526070;--line:#d5dce4;--l:.46}
+/* TEXT SIZE: nothing on the page is smaller than --min, 120% of the browser's normal size. */
+:root{--min:1.2rem;color-scheme:light dark;--bg:#f6f8fa;--ink:#17202b;--soft:#526070;--line:#d5dce4;--l:.46}
 @media(prefers-color-scheme:dark){:root{--bg:#121820;--ink:#e9eef4;--soft:#a0aebd;--line:#2c3744;--l:.8}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:50rem;margin:0 auto;padding:0 1.25rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.275rem/1.5 "Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:56rem;margin:0 auto;padding:0 1.25rem}
 .hero{width:100%}
 .hero img{width:100%;height:auto;display:block}
 /* Three lines across the full screen. EM = width of the longest line, measured in font sizes */
@@ -30,40 +31,40 @@ header{--em:12.8;container-type:inline-size;z-index:1;padding:0 1.25rem}
 h1{font-size:calc((100vw - 2.5rem)/var(--em));font-size:min(8.5rem,calc(100cqw/var(--em)));line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:1.5rem 0;white-space:nowrap}
 .intro{margin:2rem 0 2.5rem}
 .intro p{margin-bottom:1rem}
-.intro .sub{font-size:min(1.35rem,calc((100vw - 2.5rem)/18));line-height:1.35;font-weight:700;text-wrap:balance}
+.intro .sub{font-size:max(var(--min),min(1.62rem,calc((100vw - 2.5rem)/18)));line-height:1.35;font-weight:700;text-wrap:balance}
 .tip{background:#000;color:#fff;border:1px solid var(--line);border-radius:.6rem;padding:1rem 1.1rem}
 .intro .tip p{margin-bottom:.8rem}
-.tip ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem 1.75rem;font-size:.95rem}
+.tip ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem 1.75rem;font-size:var(--min)}
 .tip li{display:flex;align-items:center;gap:.55rem}
 section{border-top:1px solid var(--line);padding:1.75rem 0 2.25rem;scroll-margin-top:.5rem}
-h2{margin:0 0 .6rem;font-size:1.35rem;line-height:1.3;font-weight:700;color:oklch(var(--l) .13 165)}
-p{margin:0 0 .5rem;max-width:36rem}
+h2{margin:0 0 .6rem;font-size:1.62rem;line-height:1.3;font-weight:700;color:oklch(var(--l) .13 165)}
+p{margin:0 0 .5rem;max-width:42rem}
 p a{color:inherit}
 /* Photo: up to a third of the width, height matched to the copy by fitThumbs(). Longer copy wraps under it. */
 .copy{display:flow-root}
 .pic{float:right;width:33%;margin:.3rem 0 .5rem 1rem}
 .thumb{display:block;aspect-ratio:1;border-radius:.6rem;overflow:hidden}
-.pic figcaption{margin-top:.35rem;font-size:.8rem;line-height:1.3;color:var(--soft);overflow-wrap:anywhere}
+.pic figcaption{margin-top:.35rem;font-size:var(--min);line-height:1.3;color:var(--soft);overflow-wrap:anywhere}
 .pic figcaption a{color:inherit;text-underline-offset:.2em}
 .sum{margin:1.25rem 0;padding:1rem 1.1rem;border-radius:.6rem;background:#d6ebfa;color:#0b3a5e;text-align:center;font-style:italic}
 .intro .sum p{max-width:none;margin:0 0 .6rem}
-.intro .sum p:last-child{margin:0;font-size:.95rem}
-sub{line-height:0}
+.intro .sum p:last-child{margin:0}
+sub{line-height:0;font-size:var(--min)}
 .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .preview{color:var(--soft);margin-top:.9rem}
 .out{display:flex;gap:.85rem;align-items:center;margin-top:1rem;padding:.8rem .95rem;border-radius:.6rem;
   background:#d6ebfa;color:#0b3a5e;text-decoration:none}
-.emoji{font-size:1.7rem;line-height:1;flex:none}
-.url{min-width:0;overflow-wrap:anywhere;font-size:.95rem;line-height:1.4;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
+.emoji{font-size:2rem;line-height:1;flex:none}
+.url{min-width:0;overflow-wrap:anywhere;font-size:var(--min);line-height:1.4;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 .out:hover .url{text-decoration-thickness:2px}
 a:focus-visible{outline:3px solid currentColor;outline-offset:3px}
-.note{margin-top:.75rem;font-size:.95rem;color:var(--soft)}
+.note{margin-top:.75rem;font-size:var(--min);color:var(--soft)}
 footer{border-top:1px solid var(--line);padding:2rem 0 3rem}
 footer .tip{margin-bottom:1rem}
 footer .tip p{margin-bottom:.8rem}
-footer .tip .by{margin:0;font-size:.95rem}
-footer .notice{font-size:.9rem;color:var(--soft)}
-@media(min-width:44rem){section{display:grid;grid-template-columns:10rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
+footer .tip .by{margin:0;font-size:var(--min)}
+footer .notice{font-size:var(--min);color:var(--soft)}
+@media(min-width:44rem){section{display:grid;grid-template-columns:11rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* HEADLINE SCROLL: the browser pins the headline (sticky) while the photo slides up behind it, so no script moves it.
    fadeHero() only fades the photo. */
@@ -102,9 +103,9 @@ html:has(#pop[open]){overflow:hidden}
       <p>(t<sub>p</sub> &gt; t<sub>c</sub>).</p>
       <p>t<sub>p</sub> = The time the post was published.<br>t<sub>c</sub> = Cutoff time (e.g., last time checked).</p>
     </div>
-    <p>They’re included here as I thought they were interesting, kind of niche, but also reckon probably something for everyone and (mostly) accessible.</p>
-    <p>- The April "Ai-2027.com" is an important example of much-needed sci/tech communication clarity.</p>
-    <p>The pics relate to the <a class="map" data-ratio="1.6993" data-tall="images/2026-map-phone.gif" data-tall-ratio="0.7317" data-alt="Animated map of the south coast of England: a dot follows the route between the places I stayed in 2026, in step with a bar running from January 2026 to February 2027" href="images/2026-map.gif" target="_blank" rel="noopener">time/place</a>, not the content.</p>
+    <p>I thought the pieces here were interesting, kind of niche, but also reckon probably something for everyone and (mostly) accessible.</p>
+    <p>- The April "<a data-month="april" href="https://ai-2027.com/" target="_blank" rel="noopener">Ai-2027.com</a>" is an important example of much-needed sci/tech communication clarity.</p>
+    <p><a aria-hidden="true" tabindex="-1" style="text-decoration:none" class="map" data-ratio="1.6993" data-tall="images/2026-map-phone.gif" data-tall-ratio="0.7317" data-alt="Animated map of the south coast of England: a dot follows the route between the places I stayed in 2026, in step with a bar running from January 2026 to February 2027" href="images/2026-map.gif" target="_blank" rel="noopener">🗺️</a> The pics relate to the <a class="map" data-ratio="1.6993" data-tall="images/2026-map-phone.gif" data-tall-ratio="0.7317" data-alt="Animated map of the south coast of England: a dot follows the route between the places I stayed in 2026, in step with a bar running from January 2026 to February 2027" href="images/2026-map.gif" target="_blank" rel="noopener">time/place</a>, not the content.</p>
     <p>There seems to be a bit of a theme, to paraphrase Trotsky; "You might not be interested in AI, but AI is interested in you".</p>
     <p>So probably time to get a seat at the table, or you're on the menu!</p>
     <p>Along with the continuing unravelling of what used to be called a "Rules-based international order" there were some positives, and cool people still doing proper journalism, boffins doing serious "thinky stuff", and bits of the internet still dedicated to helping us understand the world a little better.</p>
@@ -309,7 +310,7 @@ function send(type, month) {
 }
 function trackLink(ev) {
   if (ev.type === "auxclick" && ev.button !== 1) return; // middle click only
-  const a = ev.target.closest("a.out");
+  const a = ev.target.closest("a[data-month]");
   if (a) send("click", a.dataset.month);
   const photo = ev.target.closest("a.thumb");
   if (photo) countPhoto(photo.dataset.photo);
@@ -391,7 +392,7 @@ for (const pic of document.querySelectorAll(".pic")) {
   area.addEventListener("pointerleave", () => { clearTimeout(timer); timer = 0; });
   popOnClick(a);
 }
-popOnClick(document.querySelector("a.map")); // the time/place map: click or tap only, and not counted
+document.querySelectorAll("a.map").forEach(a => popOnClick(a)); // the time/place map: click or tap only, and not counted
 const shut = pop.querySelector("button");
 shut.addEventListener("click", () => pop.close());
 // Keep the X in the visible corner, at normal size, when someone pinches to zoom in.
