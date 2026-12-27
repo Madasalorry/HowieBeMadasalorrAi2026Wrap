@@ -25,8 +25,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.55 "Avenir 
 .wrap{max-width:50rem;margin:0 auto;padding:0 1.25rem}
 .hero{width:100%}
 .hero img{width:100%;height:auto;display:block}
-/* Two lines: the longer one is about 17.1 times the font size wide */
-h1{font-size:min(2rem,calc((100vw - 2.5rem)/18));line-height:1.15;letter-spacing:-.02em;font-weight:700;margin:1.5rem 0;text-wrap:balance}
+/* Three lines across the full screen. EM = width of the longest line, measured in font sizes */
+header{--em:12.8;container-type:inline-size;position:relative;z-index:1;padding:0 1.25rem}
+h1{font-size:calc((100vw - 2.5rem)/var(--em));font-size:min(8.5rem,calc(100cqw/var(--em)));line-height:1.12;letter-spacing:-.02em;font-weight:700;margin:1.5rem 0;white-space:nowrap}
 .intro{margin:2rem 0 2.5rem}
 .intro p{margin-bottom:1rem}
 .intro .sub{font-size:min(1.35rem,calc((100vw - 2.5rem)/18));line-height:1.35;font-weight:700;text-wrap:balance}
@@ -65,9 +66,9 @@ footer .notice{font-size:.9rem;color:var(--soft)}
 @media(min-width:44rem){section{display:grid;grid-template-columns:10rem 1fr;padding:2.25rem 0 2.75rem}h2{position:sticky;top:1.5rem;align-self:start}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* HEADLINE SCROLL: moveHeadline() sets --y (distance moved) and --d (0 to 1, how faded the photo is) */
-h1{position:relative;z-index:1;transform:translateY(var(--y,0px));text-shadow:0 0 .5rem var(--bg)}
+h1{position:relative;z-index:1;transform:translateY(var(--y,0px));text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 .hero{position:relative}
-.hero::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:calc(var(--d,0)*.65);pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:calc(var(--d,0)*.4);pointer-events:none}
 /* PHOTO POP-UP */
 .thumb{cursor:zoom-in}
 #pop{border:0;padding:0;margin:auto;max-width:none;max-height:none;color:#fff;background:none;overflow:visible}
@@ -82,8 +83,8 @@ html:has(#pop[open]){overflow:hidden}
 </style>
 </head>
 <body>
-<header class="wrap">
-  <h1>…for some people, information itself<br>carries the urgent pull of a reward.</h1>
+<header>
+  <h1>…for some people,<br>information itself carries<br>the urgent pull of a reward.</h1>
 </header>
 <!-- HEADER IMAGE -->
 <div class="hero"><img width="2000" height="917" alt="Black and white photo: a large hand and smartwatch close to the camera on the left, and a person in glasses leaning forward beneath hanging paper chains" src="header.jpg"></div>
@@ -335,7 +336,7 @@ addEventListener("resize", fitThumbs);
 
 // Headline drifts down over the header photo while scrolling, then leaves with it.
 // DRIFT: 0 = off, 1 = stays still on screen, more than 1 = moves down the screen.
-const DRIFT = 1.15;
+const DRIFT = 0.9;
 const headline = document.querySelector("h1"), hero = document.querySelector(".hero");
 const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
 function moveHeadline() {
