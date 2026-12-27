@@ -73,7 +73,7 @@ h1{text-shadow:0 0 .12em var(--bg),0 0 .4em var(--bg)}
 .hero::after{content:"";position:absolute;inset:0;background:var(--bg);opacity:var(--fade,0);transition:opacity .15s linear;pointer-events:none}
 @media(prefers-reduced-motion:reduce){header{position:relative}}
 /* PHOTO POP-UP */
-.thumb{cursor:zoom-in}
+.thumb,.map{cursor:zoom-in}
 #pop{border:0;padding:0;margin:auto;max-width:none;max-height:none;color:#fff;background:none;overflow:visible}
 #pop img{display:block;aspect-ratio:var(--r)}
 #pop button{position:fixed;z-index:1;top:calc(1rem + env(safe-area-inset-top,0px));right:calc(1rem + env(safe-area-inset-right,0px));transform-origin:100% 0;display:grid;place-items:center;width:2.75rem;height:2.75rem;padding:0;border:0;border-radius:50%;background:#fff;color:#111;cursor:pointer;box-shadow:0 0 0 2px #111,0 2px 10px #000a}
@@ -104,7 +104,7 @@ html:has(#pop[open]){overflow:hidden}
     </div>
     <p>They’re included here as I thought they were interesting, kind of niche, but also reckon probably something for everyone and (mostly) accessible.</p>
     <p>- The April "Ai-2027.com" is an important example of much-needed sci/tech communication clarity.</p>
-    <p>The pics relate to the time/place, not the content.</p>
+    <p>The pics relate to the <a class="map" data-ratio="1.6993" data-tall="images/2026-map-phone.gif" data-tall-ratio="0.7317" data-alt="Animated map of the south coast of England: a dot follows the route between the places I stayed in 2026, in step with a bar running from January 2026 to February 2027" href="images/2026-map.gif" target="_blank" rel="noopener">time/place</a>, not the content.</p>
     <p>There seems to be a bit of a theme, to paraphrase Trotsky; "You might not be interested in AI, but AI is interested in you".</p>
     <p>So probably time to get a seat at the table, or you're on the menu!</p>
     <p>Along with the continuing unravelling of what used to be called a "Rules-based international order" there were some positives, and cool people still doing proper journalism, boffins doing serious "thinky stuff", and bits of the internet still dedicated to helping us understand the world a little better.</p>
@@ -361,18 +361,26 @@ function openPhoto(a) {
   clearTimeout(timer); timer = 0;
   if (pop.open) return;
   const small = a.querySelector("img"), from = a.getBoundingClientRect();
-  big.style.setProperty("--r", a.dataset.ratio);
-  big.src = a.href;
-  big.alt = small.alt.replace(" Opens full size.", "");
-  pop.querySelector("p").textContent = a.nextElementSibling.textContent;
+  const tall = a.dataset.tall && matchMedia("(max-width:40rem) and (orientation:portrait)").matches; // phone version of the map
+  big.style.setProperty("--r", tall ? a.dataset.tallRatio : a.dataset.ratio);
+  big.src = tall ? a.dataset.tall : a.href;
+  big.alt = small ? small.alt.replace(" Opens full size.", "") : a.dataset.alt;
+  pop.querySelector("p").textContent = small ? a.nextElementSibling.textContent : "";
   entered = false;
   pop.showModal();
-  countPhoto(a.dataset.photo);
+  if (small) countPhoto(a.dataset.photo);
   if (!matchMedia("(prefers-reduced-motion:reduce)").matches) {
     const to = big.getBoundingClientRect(), k = from.width / to.width;
     big.animate([{ transformOrigin: "0 0", transform: `translate(${from.left - to.left}px,${from.top - to.top}px) scale(${k})`, opacity: .4 },
       { transformOrigin: "0 0", transform: "none", opacity: 1 }], { duration: 220, easing: "cubic-bezier(.2,.7,.2,1)" });
   }
+}
+function popOnClick(a) {
+  a.addEventListener("click", ev => {
+    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return; // still opens in a new tab
+    ev.preventDefault();
+    openPhoto(a);
+  });
 }
 for (const pic of document.querySelectorAll(".pic")) {
   const a = pic.querySelector(".thumb"), area = pic.querySelector("a.mix") ? a : pic; // the mix byline stays a normal link
@@ -381,12 +389,9 @@ for (const pic of document.querySelectorAll(".pic")) {
     if (ev.pointerType === "mouse" && ready && !timer && !pop.open && (ev.movementX || ev.movementY)) timer = setTimeout(openPhoto, 250, a);
   });
   area.addEventListener("pointerleave", () => { clearTimeout(timer); timer = 0; });
-  a.addEventListener("click", ev => {
-    if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return; // still opens in a new tab
-    ev.preventDefault();
-    openPhoto(a);
-  });
+  popOnClick(a);
 }
+popOnClick(document.querySelector("a.map")); // the time/place map: click or tap only, and not counted
 const shut = pop.querySelector("button");
 shut.addEventListener("click", () => pop.close());
 // Keep the X in the visible corner, at normal size, when someone pinches to zoom in.
